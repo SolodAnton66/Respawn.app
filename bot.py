@@ -1,4 +1,4 @@
-import os
+Іimport os
 import random
 import telebot
 from telebot import types
