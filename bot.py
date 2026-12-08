@@ -11,7 +11,8 @@ load_dotenv()
 # Отримуємо токен бота через змінну оточення (у коді не зберігаємо)
 TOKEN = os.getenv("BOT_TOKEN")
 if not TOKEN:
-    raise RuntimeError("Не знайдено BOT_TOKEN у змінних середовища або .env")
+    raise RuntimeError("9159012087:AAEhseJjUU77S0pUzqqCnOUnPJXa-BWv2TQ
+")
 
 # Ініціалізуємо бота
 bot = telebot.TeleBot(TOKEN)
