@@ -5,7 +5,7 @@ from telebot import types
 
 # Спробуємо взяти токен з оточення (як вимагає завдання).
 # Якщо ти тестуєш локально і не хочеш створювати файл .env — просто встав свій токен замість "ВСТАВ_СВІЙ_ТОКЕН_СЮДИ"
-TOKEN = os.getenv("BOT_TOKEN") or "ВСТАВ_СВІЙ_ТОКЕН_СЮДИ"
+TOKEN = os.getenv("BOT_TOKEN") or "9159012087:AAEhseJjUU77S0pUzqqCnOUnPJXa-BWv2TQ"
 
 # Створюємо бота
 bot = telebot.TeleBot(TOKEN)
