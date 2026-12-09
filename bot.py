@@ -1,59 +1,135 @@
+
 import os
 import random
+import logging
+
 import telebot
-from dotenv import load_dotenv
+from telebot import types
 
-# Завантажуємо змінні оточення з файлу .env
-load_dotenv()
-
-# Отримуємо токен бота через змінну оточення (у коді не зберігаємо)
 TOKEN = os.getenv("BOT_TOKEN")
 
-# Ініціалізуємо бота
+if not TOKEN:
+    raise RuntimeError("Не знайдено BOT_TOKEN!")
+
 bot = telebot.TeleBot(TOKEN)
 
-# Вбудований список із 5 підказок для швидкого вибору на вечір
-EVENING_IDEAS = [
-    "🎬 Кіносеанс: Перегляд фіналу кіберспортивного турніру (Major з CS2 або The International) під піцу.",
-    "🎮 Кооперативна катка: Проходження сюжетної гри на двох або вчотирьох (It Takes Two, Lethal Company або Helldivers 2).",
-    "🍿 Документалка + розігрів: Перегляд фільму «Free to Play» або «True Sight», а потім 2–3 рейтингові матчі.",
-    "🏆 Міні-турнір серед своїх: Швидкі матчі 1 на 1 або 2 на 2 на виліт у улюбленому шутері чи файтингу.",
-    "📽️ Фантастичний кіновечір: Перегляд фільму про віртуальну реальність («Першому гравцю приготуватися» або «Трон: Спадок»)."
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+# Ідеї для вечора
+IDEAS = [
+    "🎮 Зіграти в кооперативну гру з друзями",
+    "🎬 Подивитися фантастичний фільм",
+    "🏆 Провести дружній ігровий турнір",
+    "🍿 Переглянути кіберспортивний турнір",
+    "🎲 Влаштувати вечір ігор"
 ]
 
 
-# Обробник команди /start
+# Головне меню
+def main_menu():
+    keyboard = types.ReplyKeyboardMarkup(
+        resize_keyboard=True
+    )
+
+    keyboard.row("🎲 Ідея вечора")
+    keyboard.row("ℹ️ Допомога", "🌌 Про бота")
+
+    return keyboard
+
+
+# Команда запуску
 @bot.message_handler(commands=["start"])
-def send_welcome(message):
+def start(message):
     text = (
-        "👋 Вітаю у боті «Плейлист та Катки»! 🎮🎬\n\n"
-        "Я — твій довідник-підказка для вечірніх ігрових та кіносесій. "
-        "Допоможу компанії друзів швидко обрати формат вечора без довгих суперечок.\n\n"
-        "Натисни /pick, щоб отримати випадкову ідею на вечір, або /help для довідки."
+        "🌌 SINGULARITY\n\n"
+        "Вітаю! Радію бачити тебе тут.\n"
+        "Я допоможу обрати гру або фільм "
+        "для твого вечора.\n\n"
+        "Обирай дію в меню нижче!"
     )
-    bot.send_message(message.chat.id, text)
+
+    bot.send_message(
+        message.chat.id,
+        text,
+        reply_markup=main_menu()
+    )
 
 
-# Обробник команди /help
+# Допомога
 @bot.message_handler(commands=["help"])
-def send_help(message):
-    text = (
-        "ℹ️ Довідка по командах бота «Плейлист та Катки»:\n\n"
-        "/start — привітання та опис бота\n"
-        "/pick — отримати випадкову ідею на вечір (зі списку 5 варіантів)\n"
-        "/help — показати цей список команд"
+def help_command(message):
+    bot.send_message(
+        message.chat.id,
+        "📚 Команди Singularity:\n\n"
+        "/start — запустити бота\n"
+        "/help — допомога\n"
+        "/pick — випадкова ідея\n\n"
+        "Також користуйся кнопками меню!"
     )
-    bot.send_message(message.chat.id, text)
 
 
-# Обробник власної команди /pick
+# Випадкова ідея
 @bot.message_handler(commands=["pick"])
-def pick_idea(message):
-    chosen_idea = random.choice(EVENING_IDEAS)
-    bot.send_message(message.chat.id, f"🎲 Твій формат на цей вечір:\n\n{chosen_idea}")
+def pick(message):
+    idea = random.choice(IDEAS)
+
+    bot.send_message(
+        message.chat.id,
+        f"🎲 Твоя ідея на вечір:\n\n{idea}",
+        reply_markup=main_menu()
+    )
 
 
-# Запуск нескінченного циклу опитування серверів Telegram
+# Кнопка ідеї
+@bot.message_handler(
+    func=lambda message: message.text == "🎲 Ідея вечора"
+)
+def menu_pick(message):
+    pick(message)
+
+
+# Кнопка допомоги
+@bot.message_handler(
+    func=lambda message: message.text == "ℹ️ Допомога"
+)
+def menu_help(message):
+    help_command(message)
+
+
+# Інформація про бота
+@bot.message_handler(
+    func=lambda message: message.text == "🌌 Про бота"
+)
+def about(message):
+    bot.send_message(
+        message.chat.id,
+        "🌌 Singularity\n\n"
+        "Твій помічник для вибору ігор "
+        "та фільмів.\n\n"
+        "Створений для гарного настрою!"
+    )
+
+
+# Обробка інших повідомлень
+@bot.message_handler(func=lambda message: True)
+def unknown(message):
+    bot.send_message(
+        message.chat.id,
+        "🤖 Я поки не розумію це повідомлення.\n"
+        "Скористайся меню або введи /help."
+    )
+
+
+# Запуск бота
 if __name__ == "__main__":
-    print("Бот «Плейлист та Катки» запущений!")
-    bot.infinity_polling()
+    logger.info("Singularity запускається...")
+
+    bot.remove_webhook()
+
+    bot.infinity_polling(
+        skip_pending=True,
+        timeout=30,
+        long_polling_timeout=30
+    )
+
